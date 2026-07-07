@@ -1,19 +1,18 @@
 import React, { useState, useContext } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
+import { apiFetch } from "../config/api";
 import "../styles/auth.css";
-
 const Register = () => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const { login } = useContext(AuthContext);
   const navigate = useNavigate();
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const res = await fetch("/api/auth/register", {
+      const res = await apiFetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, password }),
@@ -32,7 +31,6 @@ const Register = () => {
       console.error(error);
     }
   };
-
   return (
     <div className="auth-container">
       <form onSubmit={handleSubmit} className="auth-form">
@@ -68,5 +66,4 @@ const Register = () => {
     </div>
   );
 };
-
 export default Register;

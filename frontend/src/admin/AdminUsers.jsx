@@ -1,13 +1,12 @@
 import React, { useEffect, useState, useContext } from "react";
 import { AuthContext } from "../context/AuthContext";
-
+import { apiFetch } from "../config/api";
 const AdminUsers = () => {
   const { user } = useContext(AuthContext);
   const [users, setUsers] = useState([]);
-
   useEffect(() => {
     const fetchUsers = async () => {
-      const res = await fetch("/api/auth/users", {
+      const res = await apiFetch("/api/auth/users", {
         headers: { Authorization: `Bearer ${user.token}` },
       });
       const data = await res.json();
@@ -15,7 +14,6 @@ const AdminUsers = () => {
     };
     fetchUsers();
   }, [user]);
-
   return (
     <div style={containerStyle}>
       <h2 style={{ color: "#f97316", marginBottom: "20px" }}>User Directory</h2>
@@ -64,7 +62,6 @@ const AdminUsers = () => {
     </div>
   );
 };
-
 const containerStyle = {
   maxWidth: "1200px",
   margin: "40px auto",
@@ -83,5 +80,4 @@ const thStyle = {
   fontSize: "0.9rem",
 };
 const tdStyle = { padding: "15px", textAlign: "left" };
-
 export default AdminUsers;

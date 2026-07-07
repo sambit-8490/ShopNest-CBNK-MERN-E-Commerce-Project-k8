@@ -1,4 +1,9 @@
 import React, { createContext, useState } from "react";
+import { API_URL } from "../config/api";
+
+// Re-exported here so existing imports like `import { API_URL } from "../context/AuthContext"`
+// keep working. New code should prefer importing directly from "../config/api".
+export { API_URL };
 
 export const AuthContext = createContext();
 

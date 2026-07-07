@@ -3,6 +3,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
 import { clearCart } from "../redux/cartSlice";
+import { apiFetch } from "../config/api";
 
 const Checkout = () => {
   const { user } = useContext(AuthContext);
@@ -25,7 +26,7 @@ const Checkout = () => {
 
   const handlePayment = async () => {
     try {
-      const orderRes = await fetch("/api/payment/order", {
+      const orderRes = await apiFetch("/api/payment/order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ amount: totalPrice }),
@@ -44,21 +45,28 @@ const Checkout = () => {
         }
       }
 
+      // TEST_MODE: backend returns a fake order (order_TEST_...). Skip the real
+      // Razorpay checkout widget entirely and just complete the order directly,
+      // since there's no real payment to collect in test mode.
+      if (orderData.test_mode) {
+        return bypassPayment();
+      }
+
       const options = {
-        key: "rzp_live_T1wHhrRYDXSSbN", // Student dummy fallback
+        key: process.env.REACT_APP_RAZORPAY_KEY_ID,
         amount: orderData.amount,
         currency: orderData.currency,
         name: "CBNK",
         description: "Test Transaction",
         order_id: orderData.id,
         handler: async function (response) {
-          const verifyRes = await fetch("/api/payment/verify", {
+          const verifyRes = await apiFetch("/api/payment/verify", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(response),
           });
           if (verifyRes.ok) {
-            const saveOrderRes = await fetch("/api/orders", {
+            const saveOrderRes = await apiFetch("/api/orders", {
               method: "POST",
               headers: {
                 "Content-Type": "application/json",
@@ -100,22 +108,30 @@ const Checkout = () => {
   };
 
   const bypassPayment = async () => {
-    const saveOrderRes = await fetch("/api/orders", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${user.token}`,
-      },
-      body: JSON.stringify({
-        items: cartItems,
-        totalAmount: totalPrice,
-        address,
-        paymentId: "bypass_txn_" + Date.now(),
-      }),
-    });
-    if (saveOrderRes.ok) {
-      dispatch(clearCart());
-      navigate("/ordersuccess");
+    try {
+      const saveOrderRes = await apiFetch("/api/orders", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${user.token}`,
+        },
+        body: JSON.stringify({
+          items: cartItems,
+          totalAmount: totalPrice,
+          address,
+          paymentId: "bypass_txn_" + Date.now(),
+        }),
+      });
+      const data = await saveOrderRes.json();
+      if (saveOrderRes.ok) {
+        dispatch(clearCart());
+        navigate("/ordersuccess");
+      } else {
+        alert(data.message || "Order failed to save. Please try again.");
+      }
+    } catch (error) {
+      console.error(error);
+      alert("Something went wrong placing your order.");
     }
   };
 

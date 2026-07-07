@@ -2,11 +2,10 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Banner from "../components/Banner";
 import ProductCard from "../components/ProductCard";
-
+import { apiFetch } from "../config/api";
 const Home = () => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
-
   const categories = [
     { name: "Electronics", path: "/electronics" },
     { name: "Fashion", path: "/fashion" },
@@ -16,9 +15,9 @@ const Home = () => {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const res = await fetch("/api/products");
+        const res = await apiFetch("/api/products");
         const data = await res.json();
-        setProducts(data.slice(0, 4)); // Featured products
+        setProducts(Array.isArray(data) ? data.slice(0, 4) : []); // Featured products
       } catch (error) {
         console.error(error);
       } finally {
@@ -27,11 +26,9 @@ const Home = () => {
     };
     fetchProducts();
   }, []);
-
   return (
     <div className="home-container">
       <Banner />
-
       <section className="category-strip" aria-label="Popular categories">
         {categories.map((category) => (
           <Link to={category.path} className="category-pill" key={category.name}>
@@ -39,7 +36,6 @@ const Home = () => {
           </Link>
         ))}
       </section>
-
       <section className="featured-section">
         <div className="section-heading">
           <div>
@@ -50,7 +46,6 @@ const Home = () => {
             View all
           </Link>
         </div>
-
         {loading ? (
           <div className="product-grid">
             {[1, 2, 3, 4].map((item) => (
@@ -83,5 +78,4 @@ const Home = () => {
     </div>
   );
 };
-
 export default Home;

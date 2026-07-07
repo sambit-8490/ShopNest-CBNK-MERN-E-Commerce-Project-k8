@@ -2,18 +2,17 @@ import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { addToCart } from "../redux/cartSlice";
+import { apiFetch } from "../config/api";
 import "../styles/product.css";
-
 const ProductDetail = () => {
   const { id } = useParams();
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const dispatch = useDispatch();
-
   useEffect(() => {
     const fetchProduct = async () => {
       try {
-        const res = await fetch(`/api/products/${id}`);
+        const res = await apiFetch(`/api/products/${id}`);
         const data = await res.json();
         setProduct(data);
       } catch (error) {
@@ -24,7 +23,6 @@ const ProductDetail = () => {
     };
     fetchProduct();
   }, [id]);
-
   const handleAddToCart = () => {
     if (product) {
       dispatch(
@@ -39,7 +37,6 @@ const ProductDetail = () => {
       alert("Successfully added to your cart!");
     }
   };
-
   if (loading)
     return (
       <div style={{ textAlign: "center", margin: "100px", color: "#f97316" }}>
@@ -52,7 +49,6 @@ const ProductDetail = () => {
         Product Not Found
       </div>
     );
-
   return (
     <div
       className="product-detail-wrapper"
@@ -72,7 +68,6 @@ const ProductDetail = () => {
         / {product.category} /{" "}
         <span style={{ color: "#fff" }}>{product.name}</span>
       </div>
-
       <div className="product-detail">
         {/* Left Side: Image */}
         <div className="detail-image-container">
@@ -82,20 +77,17 @@ const ProductDetail = () => {
             className="detail-image"
           />
         </div>
-
         {/* Right Side: Information Block */}
         <div className="detail-info">
           <h2 style={{ fontSize: "2.8rem", marginBottom: "10px" }}>
             {product.name}
           </h2>
-
           <p
             className="detail-price"
             style={{ fontSize: "2.5rem", margin: "15px 0" }}
           >
             ₹{product.price.toFixed(2)}
           </p>
-
           {/* Description */}
           <div style={{ marginBottom: "25px" }}>
             <h4 style={{ color: "#fff", marginBottom: "10px" }}>
@@ -105,7 +97,6 @@ const ProductDetail = () => {
               {product.description}
             </p>
           </div>
-
           {/* Cart & Stock Actions */}
           <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
             <button
@@ -116,7 +107,6 @@ const ProductDetail = () => {
               Add to Shopping Cart
             </button>
           </div>
-
           <p
             style={{
               marginTop: "20px",
@@ -133,5 +123,4 @@ const ProductDetail = () => {
     </div>
   );
 };
-
 export default ProductDetail;

@@ -4,26 +4,23 @@ const bcrypt = require("bcryptjs");
 const User = require("./models/User");
 const Product = require("./models/Product");
 const connectDB = require("./config/db");
-
 dotenv.config();
-
 connectDB();
-
 const importData = async () => {
   try {
     await User.deleteMany();
     await Product.deleteMany();
-
     const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash("Nikhilcbnk@#$%983950", salt);
-
+    const hashedPassword = await bcrypt.hash(
+      process.env.ADMIN_SEED_PASSWORD || "changeme123",
+      salt,
+    );
     const adminUser = await User.create({
       name: "Nikhil",
       email: "nikhil@cbnk.com",
       password: hashedPassword,
       role: "admin",
     });
-
     const products = [
       {
         name: "Wireless Noise-Cancelling Headphones",
@@ -36,18 +33,6 @@ const importData = async () => {
           "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080",
         ratings: 4.8,
         numReviews: 24,
-      },
-      {
-        name: "Minimalist Modern Chair",
-        description:
-          "A stylish and comfortable addition to any contemporary living room.",
-        price: 150.0,
-        category: "Furniture",
-        stock: 30,
-        imageUrl:
-          "https://images.unsplash.com/photo-1505843490538-5133c6c7d0e1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080",
-        ratings: 4.2,
-        numReviews: 12,
       },
       {
         name: "Professional DSLR Camera",
@@ -66,17 +51,51 @@ const importData = async () => {
         description:
           "Versatile and comfortable, a staple for any casual outfit.",
         price: 85.0,
-        category: "Clothing",
+        category: "Fashion",
         stock: 50,
         imageUrl:
           "https://images.unsplash.com/photo-1542291026-7eec264c27ff?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080",
         ratings: 4.5,
         numReviews: 89,
       },
+      {
+        name: "Slim Fit Denim Jacket",
+        description:
+          "A timeless denim jacket that pairs well with any casual outfit.",
+        price: 65.0,
+        category: "Fashion",
+        stock: 40,
+        imageUrl:
+          "https://images.unsplash.com/photo-1551028719-00167b16eac5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080",
+        ratings: 4.3,
+        numReviews: 31,
+      },
+      {
+        name: "Minimalist Leather Wallet",
+        description:
+          "Compact and durable leather wallet with multiple card slots.",
+        price: 45.0,
+        category: "Accessories",
+        stock: 60,
+        imageUrl:
+          "https://images.unsplash.com/photo-1627123424574-724758594e93?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080",
+        ratings: 4.6,
+        numReviews: 18,
+      },
+      {
+        name: "Classic Aviator Sunglasses",
+        description:
+          "UV-protected aviator sunglasses with a timeless silhouette.",
+        price: 55.0,
+        category: "Accessories",
+        stock: 35,
+        imageUrl:
+          "https://images.unsplash.com/photo-1572635196237-14b3f281503f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080",
+        ratings: 4.4,
+        numReviews: 22,
+      },
     ];
-
     await Product.insertMany(products);
-
     console.log("✅ Data Imported Successfully!");
     process.exit();
   } catch (error) {
@@ -84,5 +103,4 @@ const importData = async () => {
     process.exit(1);
   }
 };
-
 importData();

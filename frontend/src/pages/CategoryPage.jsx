@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import ProductCard from "../components/ProductCard";
+import { apiFetch } from "../config/api";
 import "../styles/product.css";
-
 const categoryDetails = {
   electronics: {
     title: "Electronics",
@@ -29,19 +29,16 @@ const categoryDetails = {
     aliases: ["accessories", "accessory"],
   },
 };
-
 const normalize = (value) => value?.trim().toLowerCase() || "";
-
 const CategoryPage = ({ category }) => {
   const details = categoryDetails[category];
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const res = await fetch("/api/products");
+        const res = await apiFetch("/api/products");
         const data = await res.json();
         setProducts(Array.isArray(data) ? data : []);
       } catch (error) {
@@ -50,22 +47,17 @@ const CategoryPage = ({ category }) => {
         setLoading(false);
       }
     };
-
     fetchProducts();
   }, []);
-
   const filteredProducts = useMemo(() => {
     const searchTerm = normalize(search);
-
     return products.filter((product) => {
       const productCategory = normalize(product.category);
       const matchesCategory = details.aliases.includes(productCategory);
       const matchesSearch = normalize(product.name).includes(searchTerm);
-
       return matchesCategory && matchesSearch;
     });
   }, [details.aliases, products, search]);
-
   return (
     <div className="shop-container category-page">
       <section className={`category-hero category-hero-${category}`}>
@@ -78,7 +70,6 @@ const CategoryPage = ({ category }) => {
           All products
         </Link>
       </section>
-
       <div className="category-toolbar">
         <input
           type="text"
@@ -88,7 +79,6 @@ const CategoryPage = ({ category }) => {
           className="search-bar"
         />
       </div>
-
       {loading ? (
         <div className="product-grid">
           {[1, 2, 3, 4].map((item) => (
@@ -120,5 +110,4 @@ const CategoryPage = ({ category }) => {
     </div>
   );
 };
-
 export default CategoryPage;

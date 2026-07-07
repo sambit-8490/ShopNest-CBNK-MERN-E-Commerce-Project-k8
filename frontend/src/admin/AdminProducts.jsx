@@ -1,23 +1,21 @@
 import React, { useEffect, useState, useContext } from "react";
 import { AuthContext } from "../context/AuthContext";
 import { Link } from "react-router-dom";
-
+import { apiFetch } from "../config/api";
 const AdminProducts = () => {
   const { user } = useContext(AuthContext);
   const [products, setProducts] = useState([]);
-
   useEffect(() => {
     const fetchProducts = async () => {
-      const res = await fetch("/api/products");
+      const res = await apiFetch("/api/products");
       const data = await res.json();
       setProducts(Array.isArray(data) ? data : []);
     };
     fetchProducts();
   }, []);
-
   const handleDelete = async (id) => {
     if (window.confirm("Are you strictly sure you want to delete this?")) {
-      const res = await fetch(`/api/products/${id}`, {
+      const res = await apiFetch(`/api/products/${id}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${user.token}` },
       });
@@ -26,7 +24,6 @@ const AdminProducts = () => {
       }
     }
   };
-
   return (
     <div style={containerStyle}>
       <div
@@ -42,7 +39,6 @@ const AdminProducts = () => {
           + Add Product
         </Link>
       </div>
-
       <div style={{ overflowX: "auto" }}>
         <table style={tableStyle}>
           <thead>
@@ -85,7 +81,6 @@ const AdminProducts = () => {
     </div>
   );
 };
-
 const containerStyle = {
   maxWidth: "1200px",
   margin: "40px auto",
@@ -119,5 +114,4 @@ const deleteBtn = {
   border: "none",
   cursor: "pointer",
 };
-
 export default AdminProducts;

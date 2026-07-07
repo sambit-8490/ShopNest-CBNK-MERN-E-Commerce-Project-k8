@@ -1,13 +1,12 @@
 import React, { useEffect, useState, useContext } from "react";
 import { AuthContext } from "../context/AuthContext";
-
+import { apiFetch } from "../config/api";
 const AdminOrders = () => {
   const { user } = useContext(AuthContext);
   const [orders, setOrders] = useState([]);
-
   useEffect(() => {
     const fetchOrders = async () => {
-      const res = await fetch("/api/orders", {
+      const res = await apiFetch("/api/orders", {
         headers: { Authorization: `Bearer ${user.token}` },
       });
       const data = await res.json();
@@ -15,9 +14,8 @@ const AdminOrders = () => {
     };
     fetchOrders();
   }, [user]);
-
   const updateStatus = async (id, status) => {
-    const res = await fetch(`/api/orders/${id}/status`, {
+    const res = await apiFetch(`/api/orders/${id}/status`, {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
@@ -33,7 +31,6 @@ const AdminOrders = () => {
       );
     }
   };
-
   return (
     <div style={containerStyle}>
       <h2 style={{ color: "#f97316", marginBottom: "20px" }}>Manage Orders</h2>
@@ -83,7 +80,6 @@ const AdminOrders = () => {
     </div>
   );
 };
-
 const containerStyle = {
   maxWidth: "1200px",
   margin: "40px auto",
@@ -102,5 +98,4 @@ const thStyle = {
   fontSize: "0.9rem",
 };
 const tdStyle = { padding: "15px", textAlign: "left" };
-
 export default AdminOrders;
